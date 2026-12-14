@@ -24,6 +24,7 @@ const (
 	DeviceDetector_Address_FullMethodName      = "/devicepb.DeviceDetector/Address"
 	DeviceDetector_Addresses_FullMethodName    = "/devicepb.DeviceDetector/Addresses"
 	DeviceDetector_Report_FullMethodName       = "/devicepb.DeviceDetector/Report"
+	DeviceDetector_GetDevice_FullMethodName    = "/devicepb.DeviceDetector/GetDevice"
 	DeviceDetector_ListDevices_FullMethodName  = "/devicepb.DeviceDetector/ListDevices"
 	DeviceDetector_UpdateDevice_FullMethodName = "/devicepb.DeviceDetector/UpdateDevice"
 	DeviceDetector_DeleteDevice_FullMethodName = "/devicepb.DeviceDetector/DeleteDevice"
@@ -40,6 +41,7 @@ type DeviceDetectorClient interface {
 	Address(ctx context.Context, in *AddressRequest, opts ...grpc.CallOption) (*Reply, error)
 	Addresses(ctx context.Context, in *AddressesRequest, opts ...grpc.CallOption) (*Reply, error)
 	Report(ctx context.Context, in *ReporterAddressRequest, opts ...grpc.CallOption) (*Reply, error)
+	GetDevice(ctx context.Context, in *StringRequest, opts ...grpc.CallOption) (*Devices, error)
 	ListDevices(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*DevicesResponse, error)
 	UpdateDevice(ctx context.Context, in *Devices, opts ...grpc.CallOption) (*Reply, error)
 	DeleteDevice(ctx context.Context, in *StringRequest, opts ...grpc.CallOption) (*Reply, error)
@@ -90,6 +92,16 @@ func (c *deviceDetectorClient) Report(ctx context.Context, in *ReporterAddressRe
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Reply)
 	err := c.cc.Invoke(ctx, DeviceDetector_Report_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *deviceDetectorClient) GetDevice(ctx context.Context, in *StringRequest, opts ...grpc.CallOption) (*Devices, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Devices)
+	err := c.cc.Invoke(ctx, DeviceDetector_GetDevice_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -164,6 +176,7 @@ type DeviceDetectorServer interface {
 	Address(context.Context, *AddressRequest) (*Reply, error)
 	Addresses(context.Context, *AddressesRequest) (*Reply, error)
 	Report(context.Context, *ReporterAddressRequest) (*Reply, error)
+	GetDevice(context.Context, *StringRequest) (*Devices, error)
 	ListDevices(context.Context, *emptypb.Empty) (*DevicesResponse, error)
 	UpdateDevice(context.Context, *Devices) (*Reply, error)
 	DeleteDevice(context.Context, *StringRequest) (*Reply, error)
@@ -191,6 +204,9 @@ func (UnimplementedDeviceDetectorServer) Addresses(context.Context, *AddressesRe
 }
 func (UnimplementedDeviceDetectorServer) Report(context.Context, *ReporterAddressRequest) (*Reply, error) {
 	return nil, status.Error(codes.Unimplemented, "method Report not implemented")
+}
+func (UnimplementedDeviceDetectorServer) GetDevice(context.Context, *StringRequest) (*Devices, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetDevice not implemented")
 }
 func (UnimplementedDeviceDetectorServer) ListDevices(context.Context, *emptypb.Empty) (*DevicesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListDevices not implemented")
@@ -299,6 +315,24 @@ func _DeviceDetector_Report_Handler(srv interface{}, ctx context.Context, dec fu
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(DeviceDetectorServer).Report(ctx, req.(*ReporterAddressRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DeviceDetector_GetDevice_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StringRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DeviceDetectorServer).GetDevice(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DeviceDetector_GetDevice_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DeviceDetectorServer).GetDevice(ctx, req.(*StringRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -433,6 +467,10 @@ var DeviceDetector_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Report",
 			Handler:    _DeviceDetector_Report_Handler,
+		},
+		{
+			MethodName: "GetDevice",
+			Handler:    _DeviceDetector_GetDevice_Handler,
 		},
 		{
 			MethodName: "ListDevices",
